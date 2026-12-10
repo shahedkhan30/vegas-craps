@@ -136,7 +136,7 @@ describe('the line and the point', () => {
   });
   it('seven out loses the line and odds and passes the dice', () => {
     let s = createInitialState(3, 'strip', { ...defaultSettings(), coachTiming: 'after' });
-    expect(s.shooter).toBe('maya');
+    expect(s.shooter).toBe('ludwig');
     s = roll(tap(s, 'pass'), 2, 2);
     s = tap(s, 'pass');
     s = roll(s, 3, 4);
@@ -331,16 +331,16 @@ describe('friends and the table', () => {
       if (s.shooter === 'you') s = tap(s, 'pass');
       order.push(s.shooter);
     }
-    expect(order).toEqual(['maya', 'you', 'priya', 'jay', 'dev']);
+    expect(order).toEqual(['ludwig', 'you', 'justin', 'luna', 'jesse']);
   });
   it('friends bet their styles', () => {
     let s = createInitialState(9, 'strip', { ...defaultSettings(), coachTiming: 'after' });
-    expect(s.bets.filter((b) => b.owner !== 'you').map((b) => `${b.owner}:${b.kind}`).sort()).toEqual(['dev:dontPass', 'jay:pass', 'maya:pass', 'priya:pass']);
+    expect(s.bets.filter((b) => b.owner !== 'you').map((b) => `${b.owner}:${b.kind}`).sort()).toEqual(['jesse:dontPass', 'justin:pass', 'ludwig:pass', 'luna:pass']);
     s = roll(s, 4, 5);
     const k = (o: string) => s.bets.filter((b) => b.owner === o).map((b) => b.kind + (b.num ?? '')).sort();
-    expect(k('priya')).toEqual(['pass', 'passOdds9']);
-    expect(k('maya')).toEqual(['pass', 'place6', 'place8']);
-    expect(k('jay')).toEqual(['field', 'hard8', 'pass']);
+    expect(k('justin')).toEqual(['pass', 'passOdds9']);
+    expect(k('ludwig')).toEqual(['pass', 'place6', 'place8']);
+    expect(k('luna')).toEqual(['field', 'hard8', 'pass']);
   });
   it('tables change only with your chips off the felt', () => {
     let s = tap(solo(), 'pass');

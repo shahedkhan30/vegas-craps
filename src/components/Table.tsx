@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from 'react';
 import { PLAYER_NAME } from '../engine/gameReducer';
 import { TABLES } from '../engine/rules';
 import type { Bet, BetEvent, GameState, PlayerId, RollRecord, Zone } from '../engine/types';
+import { pointIn } from '../ui/landscape';
 import { CHIP, DICE_HOME, diceLanding, FELT_H, FELT_W, HALF, PLAYER_DOT, puckSpot, SEAT_FELT, SEATS, spotFor, zoneAt } from '../ui/layout';
 import { ChipStack } from './Chip';
 import { FeltPrint } from './FeltPrint';
@@ -49,9 +50,9 @@ export function Table({ state, show, flagged, tapLabel, onZone, disabled, youNam
 
   const onDown = (e: React.PointerEvent) => {
     if (disabled || !felt.current) return;
-    const r = felt.current.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * FELT_W;
-    const y = ((e.clientY - r.top) / r.height) * FELT_H;
+    const { fx, fy } = pointIn(felt.current, e.clientX, e.clientY);
+    const x = fx * FELT_W;
+    const y = fy * FELT_H;
     const z = zoneAt(x, y);
     if (z) onZone(z, x, y);
   };
@@ -270,7 +271,7 @@ const ShooterDice = () => (
 function RailTags({ shooter, youName = 'You', glow }: { shooter: PlayerId; youName?: string; glow?: PlayerId }) {
   const seat = (id: PlayerId) => {
     const s = SEATS[id];
-    const pos: CSSProperties = id === 'jay' ? { right: 756 - s.x - 44, top: s.y } : { left: s.x, top: s.y };
+    const pos: CSSProperties = id === 'luna' ? { right: 756 - s.x - 44, top: s.y } : { left: s.x, top: s.y };
     const name = id === 'you' ? youName : PLAYER_NAME[id];
     if (id === shooter)
       return (
@@ -306,7 +307,7 @@ function RailTags({ shooter, youName = 'You', glow }: { shooter: PlayerId; youNa
       <Tag kind="crew" style={{ left: 354, top: 234, height: 20, fontSize: 10, paddingInline: 9 }}>
         Stickman
       </Tag>
-      {(['priya', 'jay', 'dev', 'maya', 'you'] as PlayerId[]).map(seat)}
+      {(['justin', 'luna', 'jesse', 'ludwig', 'you'] as PlayerId[]).map(seat)}
     </div>
   );
 }

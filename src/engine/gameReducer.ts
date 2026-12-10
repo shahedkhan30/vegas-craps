@@ -55,7 +55,7 @@ export function createInitialState(entropy: number, tableId: TableId = 'strip', 
     tableId,
     bankroll: START_BANKROLL,
     point: null,
-    shooter: settings.friends ? 'maya' : 'you',
+    shooter: settings.friends ? 'ludwig' : 'you',
     handRolls: 0,
     bets: [],
     nextId: 1,
@@ -63,7 +63,7 @@ export function createInitialState(entropy: number, tableId: TableId = 'strip', 
     rollId: 0,
     lastRoll: null,
     history: [],
-    friendsNet: { priya: 0, maya: 0, dev: 0, jay: 0 },
+    friendsNet: { justin: 0, ludwig: 0, jesse: 0, luna: 0 },
     stats: emptyStats(),
     settings,
     coach: null,
@@ -604,7 +604,7 @@ function rollDetail(r: Omit<RollRecord, 'call' | 'detail'>, shooterName: string)
   return parts.slice(0, 2).join(' ');
 }
 
-export const PLAYER_NAME: Record<PlayerId, string> = { you: 'You', priya: 'Priya', maya: 'Maya', dev: 'Dev', jay: 'Jay' };
+export const PLAYER_NAME: Record<PlayerId, string> = { you: 'You', justin: 'Justin', ludwig: 'Ludwig', jesse: 'Jesse', luna: 'Luna' };
 
 export function nextShooter(s: GameState, from: PlayerId): PlayerId {
   if (!s.settings.friends) return 'you';
@@ -711,8 +711,8 @@ function roll(s: GameState, action: Extract<GameAction, { type: 'ROLL' }>): Game
 
 /**
  * Each friend plays a style, so the table shows the real mix:
- * Priya bets pass with full odds (the sharp), Maya bets pass and places the 6 and 8,
- * Dev bets the don't (against the shooter), Jay bets pass, the field and the hard 8 (the fun one).
+ * Justin bets pass with full odds (the sharp), Ludwig bets pass and places the 6 and 8,
+ * Jesse bets the don't (against the shooter), Luna bets pass, the field and the hard 8 (the fun one).
  */
 export function placeFriendBets(s: GameState): GameState {
   const t = table(s);
@@ -722,20 +722,20 @@ export function placeFriendBets(s: GameState): GameState {
   };
   const p = s.point;
   for (const f of FRIENDS) {
-    if (f === 'dev') {
+    if (f === 'jesse') {
       if (p === null && !has(f, 'dontPass')) add(f, 'dontPass', undefined, t.min);
       continue;
     }
     if (p === null && !has(f, 'pass')) add(f, 'pass', undefined, t.min);
     if (p === null) continue;
-    if (f === 'priya' && has(f, 'pass') && !has(f, 'passOdds')) {
+    if (f === 'justin' && has(f, 'pass') && !has(f, 'passOdds')) {
       const flat = s.bets.find((b) => b.owner === f && b.kind === 'pass')!;
       add(f, 'passOdds', p, maxOdds('passOdds', p, flat.amount));
     }
-    if (f === 'maya') {
+    if (f === 'ludwig') {
       for (const n of [6, 8]) if (n !== p && !has(f, 'place', n)) add(f, 'place', n, Math.ceil(t.min / 6) * 6);
     }
-    if (f === 'jay') {
+    if (f === 'luna') {
       if (!has(f, 'field')) add(f, 'field', undefined, t.min);
       if (!has(f, 'hard', 8)) add(f, 'hard', 8, 5);
     }
@@ -793,7 +793,7 @@ export function gameReducer(s: GameState, a: GameAction): GameState {
       if (patch.friends !== undefined && patch.friends !== s.settings.friends && s.point !== null) delete patch.friends;
       let next: GameState = { ...s, seq: s.seq + 1, settings: { ...s.settings, ...patch } };
       if (patch.friends === false) next = { ...removeFriends(next), shooter: 'you', handRolls: 0 };
-      if (patch.friends === true && !s.settings.friends) next = placeFriendBets({ ...next, shooter: 'maya', handRolls: 0 });
+      if (patch.friends === true && !s.settings.friends) next = placeFriendBets({ ...next, shooter: 'ludwig', handRolls: 0 });
       return next;
     }
     case 'RESET_BANKROLL': {

@@ -10,26 +10,26 @@ export const CHIP = 22;
 const BOX_W = 200 / 6;
 const NUMS = [4, 5, 6, 8, 9, 10] as const;
 
-/** Which end of the table a player stands at. You, Priya and Dev bet on the left; Maya and Jay on the right. */
-export const HALF: Record<PlayerId, 'L' | 'R'> = { you: 'L', priya: 'L', dev: 'L', maya: 'R', jay: 'R' };
+/** Which end of the table a player stands at. You, Justin and Jesse bet on the left; Ludwig and Luna on the right. */
+export const HALF: Record<PlayerId, 'L' | 'R'> = { you: 'L', justin: 'L', jesse: 'L', ludwig: 'R', luna: 'R' };
 
 /** Rail tags, in rail coordinates (756×248). */
 export const SEATS: Record<PlayerId, { x: number; y: number }> = {
-  priya: { x: 6, y: 18 },
+  justin: { x: 6, y: 18 },
   you: { x: 44, y: 232 },
-  dev: { x: 226, y: 234 },
-  maya: { x: 462, y: 236 },
-  jay: { x: 706, y: 18 },
+  jesse: { x: 226, y: 234 },
+  ludwig: { x: 462, y: 236 },
+  luna: { x: 706, y: 18 },
 };
 /** Where chips go when they are paid to a player, in felt coordinates (just inside their seat). */
 export const SEAT_FELT: Record<PlayerId, { x: number; y: number }> = {
-  priya: { x: 30, y: 16 },
+  justin: { x: 30, y: 16 },
   you: { x: 60, y: 226 },
-  dev: { x: 250, y: 232 },
-  maya: { x: 486, y: 232 },
-  jay: { x: 706, y: 16 },
+  jesse: { x: 250, y: 232 },
+  ludwig: { x: 486, y: 232 },
+  luna: { x: 706, y: 16 },
 };
-export const PLAYER_DOT: Record<PlayerId, string> = { you: '#E8C15A', priya: '#E2558F', dev: '#1D4ED8', maya: '#F59E0B', jay: '#16A34A' };
+export const PLAYER_DOT: Record<PlayerId, string> = { you: '#E8C15A', justin: '#E2558F', jesse: '#1D4ED8', ludwig: '#F59E0B', luna: '#16A34A' };
 
 export const boxCenter = (n: number, half: 'L' | 'R') => (half === 'L' ? 88 : 448) + BOX_W * NUMS.indexOf(n as (typeof NUMS)[number]) + BOX_W / 2;
 
@@ -87,14 +87,14 @@ const mirror = (p: Pt, half: 'L' | 'R'): Pt => (half === 'L' ? p : { x: FELT_W -
 
 /** Left-end spots per seat; the right end mirrors them. */
 const END: Record<'near' | 'mid' | 'corner', Record<string, Pt>> = {
-  // You (bottom left) and Maya (her mirror on the right).
+  // You (bottom left) and Ludwig (the mirror spot on the right).
   near: { pass: { x: 107, y: 204 }, passOdds: { x: 112, y: 219 }, dontPass: { x: 99, y: 187 }, dontPassOdds: { x: 104, y: 182 }, come: { x: 112, y: 99 }, dontCome: { x: 70, y: 58 }, field: { x: 124, y: 165 } },
-  // Dev (bottom, by the stickman) and the mirror on the right.
+  // Jesse (bottom, by the stickman) and the mirror on the right.
   mid: { pass: { x: 257, y: 210 }, passOdds: { x: 262, y: 220 }, dontPass: { x: 274, y: 187 }, dontPassOdds: { x: 279, y: 182 }, come: { x: 250, y: 99 }, dontCome: { x: 70, y: 38 }, field: { x: 266, y: 165 } },
-  // Priya and Jay at the corners.
+  // Justin and Luna at the corners.
   corner: { pass: { x: 17, y: 166 }, passOdds: { x: 17, y: 142 }, dontPass: { x: 41, y: 116 }, dontPassOdds: { x: 41, y: 94 }, come: { x: 72, y: 99 }, dontCome: { x: 70, y: 18 }, field: { x: 114, y: 140 } },
 };
-const SEAT_KIND: Record<PlayerId, 'near' | 'mid' | 'corner'> = { you: 'near', maya: 'mid', dev: 'mid', priya: 'corner', jay: 'corner' };
+const SEAT_KIND: Record<PlayerId, 'near' | 'mid' | 'corner'> = { you: 'near', ludwig: 'mid', jesse: 'mid', justin: 'corner', luna: 'corner' };
 
 /** Center props: per cell center; your chip sits left of the label, a friend's to the right. */
 const CENTER_CELLS: Record<string, { x: number; y: number; w: number }> = {

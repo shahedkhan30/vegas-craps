@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { downOf } from '../ui/landscape';
 import { IconClose } from './Icons';
 
 interface Props {
@@ -65,7 +66,7 @@ export function Sheet({ title, onClose, children, tall = false, tabs }: Props) {
 
   const onDown = (e: React.PointerEvent) => {
     if (drag.current) return; // ignore a second finger mid-drag
-    drag.current = { y: e.clientY, t: performance.now(), id: e.pointerId };
+    drag.current = { y: downOf(e), t: performance.now(), id: e.pointerId };
     try {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); // keep the drag if the finger leaves the handle
     } catch {
@@ -75,11 +76,11 @@ export function Sheet({ title, onClose, children, tall = false, tabs }: Props) {
   };
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current || e.pointerId !== drag.current.id) return;
-    setOffset(rubberBand(e.clientY - drag.current.y));
+    setOffset(rubberBand(downOf(e) - drag.current.y));
   };
   const onUp = (e: React.PointerEvent) => {
     if (!drag.current || e.pointerId !== drag.current.id) return;
-    const d = e.clientY - drag.current.y;
+    const d = downOf(e) - drag.current.y;
     const velocity = d / Math.max(1, performance.now() - drag.current.t);
     drag.current = null;
     setDragging(false);
@@ -93,7 +94,7 @@ export function Sheet({ title, onClose, children, tall = false, tabs }: Props) {
   };
 
   return (
-    <div className="absolute inset-0 z-40 flex flex-col justify-end" style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)', paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
+    <div className="absolute inset-0 z-40 flex flex-col justify-end" style={{ paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)', paddingTop: 'max(8px, var(--safe-top))' }}>
       <div className="sheet-backdrop absolute inset-0 bg-black/45" data-state={state} onClick={close} aria-hidden />
       <div
         ref={panel}
@@ -103,7 +104,7 @@ export function Sheet({ title, onClose, children, tall = false, tabs }: Props) {
         data-state={state}
         data-dragging={dragging}
         className={`sheet-panel relative mx-auto flex w-full max-w-[880px] flex-col rounded-t-[28px] bg-sheet text-ink shadow-[0_-10px_40px_rgba(0,0,0,0.2)] ${tall ? 'h-full' : 'max-h-full'}`}
-        style={{ transform: state === 'open' && offset ? `translateY(${offset}px)` : undefined, paddingBottom: 'env(safe-area-inset-bottom)' }}
+        style={{ transform: state === 'open' && offset ? `translateY(${offset}px)` : undefined, paddingBottom: 'var(--safe-bottom)' }}
       >
         <div
           className="absolute inset-x-0 top-0 z-10 flex h-4 cursor-grab items-center justify-center"

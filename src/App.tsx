@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from './audio/soundEngine';
 import { Controls, TopBar, type SheetName } from './components/Hud';
-import { IconRotate } from './components/Icons';
 import { LearnSheet } from './components/LearnSheet';
 import { CheatSheet, SettingsSheet, StatsSheet } from './components/Sheets';
 import { Table, type RollShow, type TapLabel } from './components/Table';
@@ -189,14 +188,6 @@ export default function App() {
             onPass={() => store.dispatch({ type: 'PASS_DICE' })}
           />
         </div>
-      </div>
-
-      <div className="rotate-prompt absolute inset-0 z-50 flex-col items-center justify-center gap-4 bg-white px-10 text-center">
-        <span className="text-felt">
-          <IconRotate size={56} />
-        </span>
-        <div className="wide text-[22px] font-black text-ink">Turn your phone</div>
-        <p className="max-w-[260px] text-[14px] text-ink/60">A craps table is long. Hold your phone sideways to see the whole layout.</p>
       </div>
 
       {sheet === 'learn' && <LearnSheet tableId={state.tableId} onClose={() => setSheet(null)} onWatch={() => watch(true)} />}

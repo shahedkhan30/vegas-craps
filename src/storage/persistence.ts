@@ -45,6 +45,17 @@ function isBet(x: unknown): x is Bet {
   );
 }
 
+/** The friends were renamed: Priya, Maya, Dev and Jay became Justin, Ludwig, Jesse and Luna. */
+const OLD_IDS: Record<string, string> = { priya: 'justin', maya: 'ludwig', dev: 'jesse', jay: 'luna' };
+
+/** Carries a save from before the rename across: player ids as values (shooter, bet owners) and as keys (friendsNet). */
+export function renameOldIds(x: unknown): unknown {
+  if (typeof x === 'string') return OLD_IDS[x] ?? x;
+  if (Array.isArray(x)) return x.map(renameOldIds);
+  if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([k, v]) => [OLD_IDS[k] ?? k, renameOldIds(v)]));
+  return x;
+}
+
 /** Structural validation. Anything that fails is treated as corrupt. */
 export function validateState(x: unknown): x is GameState {
   if (!isObj(x)) return false;
@@ -69,7 +80,7 @@ function normalize(s: GameState): GameState {
   }
   const settings = { ...defaultSettings(), ...s.settings };
   if (settings.coachTiming !== 'stop' && settings.coachTiming !== 'after') settings.coachTiming = 'stop';
-  const friendsNet = { priya: 0, maya: 0, dev: 0, jay: 0 };
+  const friendsNet = { justin: 0, ludwig: 0, jesse: 0, luna: 0 };
   for (const f of FRIENDS) if (isNum(s.friendsNet[f])) friendsNet[f] = s.friendsNet[f];
   return {
     ...s,
@@ -100,7 +111,7 @@ export function loadState(store: KeyValueStore | null | undefined, entropy: numb
   }
   if (raw === null) return { state: createInitialState(entropy), status: 'fresh' };
   try {
-    const parsed: unknown = JSON.parse(raw);
+    const parsed: unknown = renameOldIds(JSON.parse(raw));
     if (validateState(parsed)) return { state: normalize(parsed), status: 'restored' };
   } catch {
     // fall through to recovery

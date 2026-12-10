@@ -62,13 +62,6 @@ export const IconTakeDown = ({ size = 18 }: { size?: number }) => (
   </svg>
 );
 
-export const IconRotate = ({ size = 44 }: { size?: number }) => (
-  <svg viewBox="0 0 48 48" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <rect x="14" y="6" width="20" height="36" rx="4" />
-    <path d="M38 30a14 14 0 0 1-8 10M30 40l1 -5M30 40l5 1" />
-  </svg>
-);
-
 /** One die face, for labels and tags. */
 export function DieFace({ n, size = 12, fill = '#C8102E', pip = '#FFFFFF' }: { n: number; size?: number; fill?: string; pip?: string }) {
   const P: Record<number, [number, number][]> = {

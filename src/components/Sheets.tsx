@@ -111,7 +111,7 @@ const LEAK_TEXT: Record<LeakId, { name: string; fix: string }> = {
   hardway: { name: 'Hardways', fix: 'Fun, but 9% to 11% goes to the house.' },
   prop: { name: 'Middle bets', fix: 'The casino keeps $9 to $17 per $100.' },
 };
-const STYLE: Record<string, string> = { priya: 'Pass + full odds', maya: 'Pass + Place 6 and 8', dev: "Don't pass", jay: 'Pass, field, hard 8' };
+const STYLE: Record<string, string> = { justin: 'Pass + full odds', ludwig: 'Pass + Place 6 and 8', jesse: "Don't pass", luna: 'Pass, field, hard 8' };
 
 export function StatsSheet({ state, onClose }: { state: GameState; onClose: () => void }) {
   const s = state.stats;
@@ -246,7 +246,7 @@ export function SettingsSheet({ state, onClose, onSettings, onTable, onReset, on
         <div className="min-w-0 flex-1">
           <Section title="Table life">
             <Group>
-              <Toggle label="Play with friends" sub={state.point !== null ? 'Finish the hand first' : 'Priya, Maya, Dev and Jay bet and shoot'} checked={s.friends} disabled={state.point !== null} onChange={(v) => onSettings({ friends: v })} />
+              <Toggle label="Play with friends" sub={state.point !== null ? 'Finish the hand first' : 'Justin, Ludwig, Jesse and Luna bet and shoot'} checked={s.friends} disabled={state.point !== null} onChange={(v) => onSettings({ friends: v })} />
               <Toggle label="Sound" checked={s.sound} onChange={(v) => onSettings({ sound: v })} />
             </Group>
           </Section>

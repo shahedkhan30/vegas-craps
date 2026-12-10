@@ -71,6 +71,14 @@ button:disabled {
   cursor: default;
 }
 
+/* Safe-area insets in the app's own directions. On an upright phone the app is turned, so they rotate with it. */
+:root {
+  --safe-top: env(safe-area-inset-top);
+  --safe-right: env(safe-area-inset-right);
+  --safe-bottom: env(safe-area-inset-bottom);
+  --safe-left: env(safe-area-inset-left);
+}
+
 /* The table is one landscape stage (844×390 design px), scaled to fit inside the safe area. */
 .app-shell {
   position: fixed;
@@ -83,10 +91,10 @@ button:disabled {
 
 .stage-frame {
   position: absolute;
-  top: env(safe-area-inset-top);
-  bottom: env(safe-area-inset-bottom);
-  left: env(safe-area-inset-left);
-  right: env(safe-area-inset-right);
+  top: var(--safe-top);
+  bottom: var(--safe-bottom);
+  left: var(--safe-left);
+  right: var(--safe-right);
 }
 
 .stage {
@@ -96,16 +104,24 @@ button:disabled {
   transform-origin: 0 0;
 }
 
-/* Phones held upright: the table needs the long side. */
-.rotate-prompt {
-  display: none;
-}
+/* Always horizontal: a phone held upright gets the whole app turned 90° clockwise, filling the screen.
+   Keep the media query in step with UPRIGHT_PHONE in src/ui/landscape.ts, which reads taps and drags the same way. */
 @media (orientation: portrait) and (max-width: 600px) {
-  .rotate-prompt {
-    display: flex;
+  :root {
+    --safe-top: env(safe-area-inset-right);
+    --safe-right: env(safe-area-inset-bottom);
+    --safe-bottom: env(safe-area-inset-left);
+    --safe-left: env(safe-area-inset-top);
   }
-  .stage-frame {
-    visibility: hidden;
+  .app-shell {
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform: translateX(100vw) rotate(90deg);
+    transform-origin: 0 0;
   }
 }
 

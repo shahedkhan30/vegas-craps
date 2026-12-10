@@ -4,11 +4,11 @@ export type Point = 4 | 5 | 6 | 8 | 9 | 10;
 export const POINTS: readonly Point[] = [4, 5, 6, 8, 9, 10];
 export type HardNum = 4 | 6 | 8 | 10;
 
-export type PlayerId = 'you' | 'priya' | 'maya' | 'dev' | 'jay';
+export type PlayerId = 'you' | 'justin' | 'ludwig' | 'jesse' | 'luna';
 export type FriendId = Exclude<PlayerId, 'you'>;
-export const FRIENDS: readonly FriendId[] = ['priya', 'maya', 'dev', 'jay'];
+export const FRIENDS: readonly FriendId[] = ['justin', 'ludwig', 'jesse', 'luna'];
 /** Dice pass clockwise around the table, to the shooter's left. */
-export const SHOOTER_ORDER: readonly PlayerId[] = ['maya', 'you', 'priya', 'jay', 'dev'];
+export const SHOOTER_ORDER: readonly PlayerId[] = ['ludwig', 'you', 'justin', 'luna', 'jesse'];
 
 export type BetKind =
   | 'pass'

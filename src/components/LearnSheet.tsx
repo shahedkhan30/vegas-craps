@@ -350,13 +350,13 @@ function Friends() {
           <Tile
             pic={
               <Felt className="!gap-1">
-                <Who name="Maya" color="#F59E0B" shooter />
+                <Who name="Ludwig" color="#F59E0B" shooter />
                 <span className="text-[9px] text-white/70">→</span>
                 <Who name="You" color="#E8C15A" />
                 <span className="text-[9px] text-white/70">→</span>
-                <Who name="Priya" color="#E2558F" />
+                <Who name="Justin" color="#E2558F" />
                 <span className="text-[9px] text-white/70">→</span>
-                <Who name="Jay" color="#16A34A" />
+                <Who name="Luna" color="#16A34A" />
               </Felt>
             }
             title="The dice go around"
@@ -376,21 +376,21 @@ function Friends() {
           <Tile
             pic={
               <Felt>
-                <Who name="Dev" color="#1D4ED8" />
+                <Who name="Jesse" color="#1D4ED8" />
                 <span className="wide text-[9px] font-black tracking-[0.12em] text-[#F5E6B8]">DON'T PASS</span>
               </Felt>
             }
             title="Some bet against you"
-            body="Dev bets the don't: he wins on the 7. It's allowed. Just don't cheer the 7."
+            body="Jesse bets the don't, so a 7 wins for Jesse. It's allowed. Just don't cheer the 7."
           />
         </div>
       </div>
       <div>
         <Heading pill="STYLES" tone="green" text="Watch how your friends play" />
         <div className="flex gap-2">
-          <Tile pic={<Felt><Who name="Priya" color="#E2558F" /><Gold size={9}>PASS + ODDS</Gold></Felt>} title="Priya, the sharp" body="Pass line plus full odds. The lowest edge on the table." />
-          <Tile pic={<Felt><Who name="Maya" color="#F59E0B" /><Box w={30}>SIX</Box><Box>8</Box></Felt>} title="Maya, the regular" body="Pass line, then places the 6 and 8 in $6s." />
-          <Tile pic={<Felt><Who name="Jay" color="#16A34A" /><Gold size={9}>FIELD · HARD 8</Gold></Felt>} title="Jay, the fun one" body="Field and the hard 8 every roll. Loud, and it costs him." />
+          <Tile pic={<Felt><Who name="Justin" color="#E2558F" /><Gold size={9}>PASS + ODDS</Gold></Felt>} title="Justin, the sharp" body="Pass line plus full odds. The lowest edge on the table." />
+          <Tile pic={<Felt><Who name="Ludwig" color="#F59E0B" /><Box w={30}>SIX</Box><Box>8</Box></Felt>} title="Ludwig, the regular" body="Pass line, then places the 6 and 8 in $6s." />
+          <Tile pic={<Felt><Who name="Luna" color="#16A34A" /><Gold size={9}>FIELD · HARD 8</Gold></Felt>} title="Luna, the fun one" body="Field and the hard 8 every roll. Loud, and it costs a lot." />
         </div>
       </div>
       <div>
