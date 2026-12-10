@@ -14,7 +14,7 @@ export function TutorialBanner({ onWatch, className = '' }: { onWatch: () => voi
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] font-bold leading-4 text-ink">Watch the tutorial</span>
-        <span className="mt-0.5 block text-[11.5px] leading-[15px] text-ink/60">How craps works, then Sam plays a full game and explains every move. Tap Next and Back at your own pace.</span>
+        <span className="mt-0.5 block text-[11.5px] leading-[15px] text-ink/60">How craps works, then Shah plays a full game and explains every move. Tap Next and Back at your own pace.</span>
       </span>
       <span className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-ink pl-3 pr-3.5 text-[13px] font-bold text-white">
         <IconPlay size={14} />

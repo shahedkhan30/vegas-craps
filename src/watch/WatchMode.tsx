@@ -19,7 +19,7 @@ const SETTLE_MS = 1500;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const nameOf = (id: PlayerId) => (id === 'you' ? WATCH_NAME : PLAYER_NAME[id]);
 
-/** Printed areas at Sam's end of the felt, in felt coordinates (center and size). */
+/** Printed areas at Shah's end of the felt, in felt coordinates (center and size). */
 const AREAS: Record<Exclude<Area, 'puck'>, { x: number; y: number; w: number; h: number }> = {
   pass: { x: 186, y: 212, w: 206, h: 26 },
   points: { x: 188, y: 37, w: 206, h: 70 },
@@ -46,7 +46,7 @@ function lessonRings(f: DemoFrame): Ring[] {
   });
 }
 
-/** Sam's bets that got chips on this step, with how much. */
+/** Shah's bets that got chips on this step, with how much. */
 function added(f: DemoFrame): { bet: Bet; delta: number }[] {
   return f.state.bets
     .filter((b) => b.owner === 'you')
@@ -272,7 +272,7 @@ const Chevron = ({ left = false, size = 12 }: { left?: boolean; size?: number })
   </svg>
 );
 
-/** The subtitle card: Back on the left, the words in the middle, where you are and Next on the right. */
+/** The subtitle card: the words on the left; chapter progress over Back and Next on the right. */
 function Narration({ frame, show, count, chapterStarts, bar, first, last, onBack, onNext }: NarrationProps) {
   const { step, index } = frame;
   const throwing = show?.phase === 'throw';
@@ -282,47 +282,44 @@ function Narration({ frame, show, count, chapterStarts, bar, first, last, onBack
 
   return (
     <div
-      className="relative mt-auto flex h-[88px] shrink-0 items-center gap-4 overflow-hidden rounded-[22px] bg-ink pl-3 pr-3.5 shadow-[0_10px_24px_rgba(0,0,0,0.18)]"
+      className="relative mt-auto flex h-[88px] shrink-0 items-center gap-5 overflow-hidden rounded-[22px] bg-ink pl-5 pr-3.5 shadow-[0_10px_24px_rgba(0,0,0,0.18)]"
       role="status"
       aria-live="polite"
     >
-      <button
-        onClick={onBack}
-        disabled={first}
-        aria-label="Back"
-        className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.12] text-white active:bg-white/20 disabled:opacity-30"
-      >
-        <Chevron left size={14} />
-      </button>
       <div key={`t-${index}-${throwing ? 'r' : 'w'}`} className="fade-in min-w-0 flex-1">
         <div className="wide truncate text-[15px] font-black leading-[19px] text-white">{title}</div>
         <div className="why mt-[3px] line-clamp-2 text-[12.5px] leading-[17px] text-white/75">{why}</div>
       </div>
-      <div className="flex w-[132px] shrink-0 flex-col items-end gap-2.5">
-        <span className="flex items-center gap-1.5">
-          <span className="flex items-center gap-[3px]" aria-hidden>
-            {CHAPTERS.map((name, c) => {
-              const start = chapterStarts[c];
-              const end = c + 1 < chapterStarts.length ? chapterStarts[c + 1] : count;
-              const fill = c < chapter ? 1 : c > chapter ? 0 : (index - start + 1) / (end - start);
-              return (
-                <span key={name} className="relative block h-[4px] w-[11px] overflow-hidden rounded-full bg-white/[0.18]">
-                  <span className="absolute inset-y-0 left-0 rounded-full bg-gold-soft transition-[width] duration-300" style={{ width: `${fill * 100}%` }} />
-                </span>
-              );
-            })}
-          </span>
-          <span className="tabular w-[34px] text-right text-[10.5px] font-bold leading-[14px] text-white/55" aria-label={`Step ${index + 1} of ${count}, ${CHAPTERS[chapter]}`}>
-            {index + 1}/{count}
-          </span>
+      <div className="flex shrink-0 flex-col items-end gap-2.5">
+        <span className="flex items-center gap-[3px]" role="img" aria-label={`Step ${index + 1} of ${count}, ${CHAPTERS[chapter]}`}>
+          {CHAPTERS.map((name, c) => {
+            const start = chapterStarts[c];
+            const end = c + 1 < chapterStarts.length ? chapterStarts[c + 1] : count;
+            const fill = c < chapter ? 1 : c > chapter ? 0 : (index - start + 1) / (end - start);
+            return (
+              <span key={name} className="relative block h-[4px] w-[11px] overflow-hidden rounded-full bg-white/[0.18]">
+                <span className="absolute inset-y-0 left-0 rounded-full bg-gold-soft transition-[width] duration-300" style={{ width: `${fill * 100}%` }} />
+              </span>
+            );
+          })}
         </span>
-        <button
-          onClick={onNext}
-          className="press flex h-10 w-[108px] items-center justify-center gap-1 rounded-full bg-casino-red text-[14px] font-bold text-white shadow-[0_4px_14px_rgba(200,16,46,0.45)]"
-        >
-          {last ? 'Play now' : 'Next'}
-          <Chevron />
-        </button>
+        <span className="flex items-center gap-2">
+          <button
+            onClick={onBack}
+            disabled={first}
+            aria-label="Back"
+            className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.12] text-white active:bg-white/20 disabled:opacity-30"
+          >
+            <Chevron left size={14} />
+          </button>
+          <button
+            onClick={onNext}
+            className="press flex h-10 w-[108px] items-center justify-center gap-1 rounded-full bg-casino-red text-[14px] font-bold text-white shadow-[0_4px_14px_rgba(200,16,46,0.45)]"
+          >
+            {last ? 'Play now' : 'Next'}
+            <Chevron />
+          </button>
+        </span>
       </div>
       {bar && (
         <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white/[0.08]" aria-hidden>

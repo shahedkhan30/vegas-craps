@@ -497,7 +497,7 @@ button:disabled {
 
 /* ---------- Watch a game ---------- */
 
-/* The spot Sam just bet on: a gold ring that pulses out twice, then rests. Opacity and transform only. */
+/* The spot Shah just bet on: a gold ring that pulses out twice, then rests. Opacity and transform only. */
 @keyframes focus-pulse {
   0% {
     transform: scale(0.7);

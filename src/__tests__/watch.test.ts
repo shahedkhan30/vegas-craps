@@ -28,7 +28,7 @@ describe('Tutorial', () => {
     for (const f of frames) expect(!!f.roll, `step ${f.index + 1}`).toBe(f.step.kind === 'roll');
   });
 
-  it('plays the chapters in order and ends with nothing of Sam’s on the felt', () => {
+  it('plays the chapters in order and ends with nothing of Shah’s on the felt', () => {
     const chapters = STEPS.map((s) => s.chapter);
     expect([...chapters].sort((a, b) => a - b)).toEqual(chapters);
     expect(new Set(chapters).size).toBe(CHAPTERS.length);
