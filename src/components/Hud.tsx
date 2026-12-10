@@ -16,7 +16,7 @@ interface TopBarProps {
   onSheet?: (s: SheetName) => void;
   /** Watch a game: the player you're watching, in place of "You". */
   youName?: string;
-  /** Replaces the accuracy line next to the bankroll. */
+  /** Replaces the accuracy line next to the bankroll; null shows nothing there. */
   sub?: ReactNode;
   /** Replaces the sheet buttons on the right. */
   right?: ReactNode;
@@ -35,7 +35,7 @@ export function TopBar({ state, bankroll, onSheet, youName, sub, right }: TopBar
           {fmt$(bankroll)}
         </span>
         {sub}
-        {!sub && acc !== null && (
+        {sub === undefined && acc !== null && (
           <span className="flex items-center gap-[5px] text-[12px] font-extrabold leading-4" aria-label={`Accuracy ${acc} percent, mistakes cost ${fmtCost(st.mistakeCost)}`}>
             <span className="h-[7px] w-[7px] rounded-full" style={{ background: dot }} />
             <span className="tabular text-ink">{acc}%</span>
@@ -175,25 +175,28 @@ function CoachBody({ card }: { card: CoachCard }) {
   );
 }
 
+/** The coach's stop card: what the bet costs you, why, and Fix it. The tutorial shows the same card. */
+export function CoachNotice({ card, onFix }: { card: CoachCard; onFix: () => void }) {
+  return (
+    <Card
+      id={`coach-${card.id}`}
+      stubClass="bg-casino-red"
+      stub={<span className="wide tabular text-[12px] font-black text-white">−{fmtCost(card.total)}</span>}
+      action={
+        <button onClick={onFix} className="press flex h-9 items-center rounded-full bg-ink px-3.5 text-[13px] font-bold text-white shadow-[0_0_0_2px_#fff,0_0_0_4px_#E8C15A]">
+          Fix it
+        </button>
+      }
+    >
+      <CoachBody card={card} />
+    </Card>
+  );
+}
+
 function TalkSlot(p: ControlsProps) {
   const { state, show } = p;
   const c = state.coach;
-  if (c?.blocking && !show) {
-    return (
-      <Card
-        id={`coach-${c.id}`}
-        stubClass="bg-casino-red"
-        stub={<span className="wide tabular text-[12px] font-black text-white">−{fmtCost(c.total)}</span>}
-        action={
-          <button onClick={p.onFix} className="press flex h-9 items-center rounded-full bg-ink px-3.5 text-[13px] font-bold text-white shadow-[0_0_0_2px_#fff,0_0_0_4px_#E8C15A]">
-            Fix it
-          </button>
-        }
-      >
-        <CoachBody card={c} />
-      </Card>
-    );
-  }
+  if (c?.blocking && !show) return <CoachNotice card={c} onFix={p.onFix} />;
   if (state.prompt === 'needLineBet' && !show) {
     const min = TABLES[state.tableId].min;
     return (
@@ -294,15 +297,20 @@ export function tipFor(s: GameState): { title: string; line: string } {
   if (pass) {
     const odds = mine.find((b) => b.kind === 'passOdds');
     const max = maxOdds('passOdds', p, pass.amount);
-    if (!odds) return { title: `Add odds on the ${p}`, line: `Tap PASS LINE again. Up to ${fmt$(max)} of odds, and they cost $0.` };
+    if (!odds) return { title: `Add odds on the ${p}`, line: `Tap PASS LINE again. Up to ${fmt$(max)} of odds, and the casino keeps $0 on them.` };
     if (odds.amount < max) return { title: `More odds on the ${p}`, line: `You have ${fmt$(odds.amount)} of ${fmt$(max)}. Odds are the only free bet in the casino.` };
-    const six = mine.some((b) => b.kind === 'place' && b.num === 6) || p === 6;
-    const eight = mine.some((b) => b.kind === 'place' && b.num === 8) || p === 8;
+    // A come bet that moved to the 6 or 8 already covers it.
+    const covers = (n: number) => p === n || mine.some((b) => (b.kind === 'place' || b.kind === 'comeOn') && b.num === n);
+    const six = covers(6);
+    const eight = covers(8);
     if (!six || !eight) return { title: `Place the ${!six ? 6 : 8}`, line: `Bet in $6s. $${Math.ceil(t.min / 6) * 6} wins $${Math.floor((Math.ceil(t.min / 6) * 6 * 7) / 6)}. Off on the come-out.` };
     return { title: 'Your bets are set', line: `Roll. ${p} wins your line bet, 7 loses it.` };
   }
-  if (dp) return { title: `${p} or 7`, line: `A 7 wins your don’t pass. The ${p} loses it.` };
-  return { title: 'Bet come', line: `It works like a new pass line. Edge: ${(houseEdge('come', undefined, t) * 100).toFixed(2)}%.` };
+  if (dp) {
+    if (!mine.some((b) => b.kind === 'dontPassOdds')) return { title: `Lay odds on the ${p}`, line: `Tap DON’T PASS again. A 7 pays them at true odds, and the casino keeps $0.` };
+    return { title: `${p} or 7`, line: `A 7 wins your don’t pass. The ${p} loses it.` };
+  }
+  return { title: 'Bet come', line: `It works like a new pass line. The casino keeps $${(houseEdge('come', undefined, t) * 100).toFixed(2)} of every $100.` };
 }
 
 export const describeBet = betName;

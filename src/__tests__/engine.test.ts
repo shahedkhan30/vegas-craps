@@ -269,6 +269,25 @@ describe('the coach', () => {
     expect(preview(cl)?.mistakes[0].leak).toBe('field');
     expect(preview(cl)?.total).toBe(1.39);
   });
+  it('placing your own 4 or 10 points you to odds, not to buying it', () => {
+    const s = tap(pointOn([2, 2]), 'box4');
+    expect(preview(s)?.mistakes[0].leak).toBe('placePoint');
+  });
+  it('place bets meet the table minimum in clean units', () => {
+    let s = tap(pointOn([4, 5]), 'box6', 5);
+    expect(mineOf(s, 'place', 6)?.amount).toBe(30);
+    expect(s.notice?.text).toBe('Table minimum is $25. Made it $30.');
+    s = tap(s, 'box5', 25);
+    expect(mineOf(s, 'place', 5)?.amount).toBe(25);
+  });
+  it('tapping the number a don’t come bet moved to lays odds on it', () => {
+    let s = roll(tap(solo(), 'pass'), 4, 5);
+    s = roll(tap(s, 'dontCome'), 3, 3);
+    expect(mineOf(s, 'dcOn', 6)?.amount).toBe(25);
+    s = tap(s, 'box6', 25);
+    expect(mineOf(s, 'dcOdds', 6)?.amount).toBeGreaterThan(0);
+    expect(mineOf(s, 'place', 6)).toBeUndefined();
+  });
   it('placing your own point is a mistake only while odds have room', () => {
     let s = tap(pointOn([3, 3]), 'box6');
     expect(preview(s)?.mistakes[0].leak).toBe('placePoint');
@@ -288,8 +307,9 @@ describe('the coach', () => {
     expect(s.rollId).toBe(1);
     expect(s.stats.decisions).toBe(decisions);
     s = gameReducer(s, { type: 'FIX_COACH' });
-    expect(mineOf(s, 'place', 8)?.amount).toBe(24);
-    expect(s.bankroll).toBe(1000 - 25 - 24);
+    // A dealer won't take $24 on the 8 at a $25 table: the fix rounds up to $30.
+    expect(mineOf(s, 'place', 8)?.amount).toBe(30);
+    expect(s.bankroll).toBe(1000 - 25 - 30);
     s = roll(s, 6, 2);
     expect(s.stats.decisions).toBe(decisions + 1);
     expect(s.stats.good).toBe(s.stats.decisions);

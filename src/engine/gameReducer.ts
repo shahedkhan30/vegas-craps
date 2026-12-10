@@ -1,6 +1,6 @@
 import { gradeBet, ungraded } from './coach';
 import { nextRandom, rollDie, seedFrom } from './rng';
-import { betName, fmt$, isPoint, LAY_MULTIPLE, maxOdds, NUM_WORD, payout, snapUnit, START_BANKROLL, TABLES, type TableRules } from './rules';
+import { betName, fmt$, isPoint, LAY_MULTIPLE, maxOdds, NUM_WORD, payout, snapUnit, START_BANKROLL, TABLES, unitFor, type TableRules } from './rules';
 import {
   FRIENDS,
   SHOOTER_ORDER,
@@ -96,7 +96,14 @@ function flatFor(s: GameState, owner: PlayerId, kind: BetKind, num: number | und
 }
 
 const isOdds = (k: BetKind): k is 'passOdds' | 'comeOdds' | 'dontPassOdds' | 'dcOdds' => k === 'passOdds' || k === 'comeOdds' || k === 'dontPassOdds' || k === 'dcOdds';
-const NEEDS_MIN: ReadonlySet<BetKind> = new Set(['pass', 'dontPass', 'come', 'dontCome', 'field']);
+const NEEDS_MIN: ReadonlySet<BetKind> = new Set(['pass', 'dontPass', 'come', 'dontCome', 'field', 'place', 'buy', 'big']);
+
+/** The smallest bet a dealer takes: the table minimum, rounded up to the bet's clean unit ($30 on the 6 at a $25 table). */
+function minFor(kind: BetKind, num: number | undefined, t: TableRules): number {
+  if (!NEEDS_MIN.has(kind)) return 0;
+  const u = unitFor(kind, num);
+  return Math.ceil(t.min / u) * u;
+}
 
 interface AddResult {
   state: GameState;
@@ -119,10 +126,12 @@ function addChips(s: GameState, owner: PlayerId, kind: BetKind, num: number | un
     if (!flat) return { state: quiet ? s : withNotice(s, 'Odds need a bet in front of them.'), added: 0, betId: null };
     cap = maxOdds(kind, num ?? 0, flat.amount);
   }
-  // noMore: a swap keeps to the money that was there ($25 of Big 8 becomes $24 on Place 8, not $30).
+  // noMore: a swap keeps to the money that was there, unless that is under the table minimum
+  // ($25 of Big 8 becomes $30 on Place 8 at a $25 table, since a dealer won't take $24).
   const ceiling = Math.min(cap, have + bank, noMore ? have + chip : Number.POSITIVE_INFINITY);
   let total = snapUnit(kind, num, have + chip, ceiling);
-  if (NEEDS_MIN.has(kind) && total < t.min && t.min <= have + bank) total = t.min;
+  const min = minFor(kind, num, t);
+  if (min > 0 && total < min && min <= have + bank) total = min;
   const added = total - have;
   if (added <= 0) {
     if (quiet) return { state: s, added: 0, betId: null };
@@ -130,10 +139,10 @@ function addChips(s: GameState, owner: PlayerId, kind: BetKind, num: number | un
       const x = kind === 'dontPassOdds' || kind === 'dcOdds' ? `${LAY_MULTIPLE}×` : `${cap / (flatFor(s, owner, kind, num)?.amount || 1)}×`;
       return { state: withNotice(s, `Odds are maxed: ${x} on the ${num}.`), added: 0, betId: null };
     }
-    return { state: withNotice(s, NEEDS_MIN.has(kind) && have + bank < t.min ? `Table minimum is $${t.min}.` : 'Not enough chips for that.'), added: 0, betId: null };
+    return { state: withNotice(s, min > 0 && have + bank < min ? `Table minimum is $${t.min}.` : 'Not enough chips for that.'), added: 0, betId: null };
   }
-  if (NEEDS_MIN.has(kind) && have + chip < t.min && total === t.min && !quiet && owner === 'you') {
-    s = withNotice(s, `Table minimum is $${t.min}. Made it $${t.min}.`);
+  if (min > 0 && have + chip < t.min && total === min && !quiet && owner === 'you') {
+    s = withNotice(s, `Table minimum is $${t.min}. Made it $${min}.`);
   } else if (owner === 'you' && !quiet && added !== chip) {
     s = withNotice(s, snapNote(kind, num, total, added < chip && isOdds(kind) && total >= cap));
   }
@@ -156,7 +165,7 @@ function addChips(s: GameState, owner: PlayerId, kind: BetKind, num: number | un
 function snapNote(kind: BetKind, num: number | undefined, total: number, capped: boolean): string {
   if (capped) return `Odds are maxed at $${total} on the ${num}.`;
   if (kind === 'place' && (num === 6 || num === 8)) return `Made it $${total}: the ${num} pays $7 for every $6.`;
-  if ((kind === 'passOdds' || kind === 'comeOdds') && (num === 5 || num === 9)) return `Made it $${total}: odds on the ${num} pay 3 for 2, so even dollars.`;
+  if ((kind === 'passOdds' || kind === 'comeOdds') && (num === 5 || num === 9)) return `Made it $${total}: odds on the ${num} pay 3 to 2, so even dollars.`;
   if (kind === 'dontPassOdds' || kind === 'dcOdds') return `Made it $${total} so the lay pays evenly.`;
   return `Made it $${total}.`;
 }
@@ -195,6 +204,12 @@ export function intentFor(s: GameState, zone: Zone): Intent {
       if (come) {
         const odds = mine(s, 'comeOdds', n);
         if ((odds?.amount ?? 0) < maxOdds('comeOdds', n, come.amount)) return one('comeOdds', n);
+      }
+      // Tapping the number your don't come bet moved to lays odds on it, like come odds above.
+      const dc = mine(s, 'dcOn', n);
+      if (dc) {
+        const lay = mine(s, 'dcOdds', n);
+        if ((lay?.amount ?? 0) < maxOdds('dcOdds', n, dc.amount)) return one('dcOdds', n);
       }
       if (mine(s, 'buy', n)) return one('buy', n);
       return one('place', n);

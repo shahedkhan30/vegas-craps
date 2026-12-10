@@ -34,7 +34,7 @@ describe('Tutorial', () => {
     expect(new Set(chapters).size).toBe(CHAPTERS.length);
     const last = frames[frames.length - 1].state;
     expect(last.bets.filter((b) => b.owner === 'you')).toHaveLength(0);
-    expect(last.bankroll).toBe(1454);
+    expect(last.bankroll).toBe(1455);
   });
 
   it('makes no mistakes the coach would count', () => {

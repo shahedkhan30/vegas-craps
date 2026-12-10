@@ -51,14 +51,15 @@ export function CheatSheet({ state, onClose }: { state: GameState; onClose: () =
     ['Place 5 or 9', '7 to 5', e('place', 5)],
   ];
   const right: [string, string, number][] = [
-    [`Buy 4 or 10 ($25)`, `2 to 1 less $${buyVig(25)}`, e('buy', 4, 25)],
+    [`Buy 4 or 10 ($25)`, `2 to 1 less $${buyVig(25)} fee`, e('buy', 4, 25)],
     ['Place 4 or 10', '9 to 5', e('place', 4)],
     [`Field (12 pays ${t.field12}×)`, '1 to 1 · 2× on 2', e('field')],
     ['Big 6 or Big 8', '1 to 1', e('big', 6)],
     ['Hard 6 or 8', '9 to 1', e('hard', 6)],
     ['Hard 4 or 10', '7 to 1', e('hard', 4)],
     ['Any craps · 3 · 11', '7:1 · 15:1 · 15:1', e('anyCraps')],
-    ['2 or 12 · Any 7', '30 to 1 · 4 to 1', e('two')],
+    ['2 or 12', '30 to 1', e('two')],
+    ['Any 7', '4 to 1', e('any7')],
   ];
   const Rows = ({ rows }: { rows: [string, string, number][] }) => (
     <Group>
@@ -94,8 +95,8 @@ export function CheatSheet({ state, onClose }: { state: GameState; onClose: () =
         </div>
       </div>
       <Note>
-        Keeps /$100 is what the casino keeps, on average, from every $100 bet. Odds keep nothing. Casinos round payouts down, so bet in clean amounts: $6s on the 6 and 8, $5s on
-        the 5 and 9. {t.name}: {t.short}.
+        Keeps /$100 is what the casino keeps, on average, from every $100 bet. Odds keep nothing. Casinos round payouts down, so bet clean amounts: place the 6 and 8 in $6s,
+        odds on the 5 and 9 in $2s. The buy fee is taken only when you win. Some tables pay 30 for 1 on the 2 or 12, which keeps $16.67. {t.name}: {t.short}.
       </Note>
     </Sheet>
   );
@@ -105,11 +106,11 @@ export function CheatSheet({ state, onClose }: { state: GameState; onClose: () =
 
 const LEAK_TEXT: Record<LeakId, { name: string; fix: string }> = {
   big68: { name: 'Big 6 or Big 8', fix: 'Place them for $7 per $6 instead.' },
-  place410: { name: 'Placing the 4 or 10', fix: 'Buy them: same bet, less vig.' },
-  placePoint: { name: 'Placing your own point', fix: 'Take odds on it: they cost $0.' },
+  place410: { name: 'Placing the 4 or 10', fix: 'Buy them: 2 to 1 less a 5% fee beats 9 to 5.' },
+  placePoint: { name: 'Placing your own point', fix: 'Take odds on it: the casino keeps $0.' },
   field: { name: 'Field when 12 pays 2×', fix: 'Skip it at this table.' },
   hardway: { name: 'Hardways', fix: 'Fun, but 9% to 11% goes to the house.' },
-  prop: { name: 'Middle bets', fix: 'The casino keeps $9 to $17 per $100.' },
+  prop: { name: 'Middle bets', fix: 'The casino keeps $11 to $17 per $100.' },
 };
 const STYLE: Record<string, string> = { justin: 'Pass + full odds', ludwig: 'Pass + Place 6 and 8', jesse: "Don't pass", luna: 'Pass, field, hard 8' };
 

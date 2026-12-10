@@ -34,7 +34,7 @@ export function LearnSheet({ tableId, onClose, onWatch }: { tableId: TableId; on
   return (
     <Sheet title="Learn the game" onClose={onClose} tall tabs={tabs}>
       {onWatch && <TutorialBanner onWatch={onWatch} className="mb-3" />}
-      {tab === 'codes' && <CheatCodes field12={TABLES[tableId].field12} />}
+      {tab === 'codes' && <CheatCodes field12={TABLES[tableId].field12} min={TABLES[tableId].min} />}
       {tab === 'basics' && <Basics />}
       {tab === 'friends' && <Friends />}
       <p className="mt-4 text-center text-[11.5px] text-ink/45">Rules can change. The felt and the sign at each table have the final word.</p>
@@ -103,7 +103,8 @@ function Heading({ pill, tone, text }: { pill: string; tone: 'green' | 'red' | '
 
 /* ------------------------------------------------------------- cheat codes */
 
-function CheatCodes({ field12 }: { field12: 2 | 3 }) {
+function CheatCodes({ field12, min }: { field12: 2 | 3; min: number }) {
+  const six = Math.ceil(min / 6) * 6;
   return (
     <div className="flex gap-3">
       <div className="flex w-[206px] shrink-0 flex-col gap-2 rounded-2xl bg-white p-2">
@@ -159,7 +160,7 @@ function CheatCodes({ field12 }: { field12: 2 | 3 }) {
               </Felt>
             }
             title="Always take the odds."
-            body="Because they cost $0. Up to 3× on 4/10, 4× on 5/9, 5× on 6/8."
+            body="Because the casino keeps $0 on them. Up to 3× on 4/10, 4× on 5/9, 5× on 6/8."
           />
           <Tile
             pic={
@@ -170,7 +171,7 @@ function CheatCodes({ field12 }: { field12: 2 | 3 }) {
               </Felt>
             }
             title="Place the 6 and 8."
-            body="Bet in $6s: $30 wins $35. If it's the point, take odds instead."
+            body={`Bet in $6s: $${six} wins $${(six / 6) * 7}. If it's the point, take odds instead.`}
           />
         </div>
         <div className="mt-3">
@@ -211,7 +212,7 @@ function CheatCodes({ field12 }: { field12: 2 | 3 }) {
               </Felt>
             }
             title="Field, if 12 pays 2×"
-            body={field12 === 3 ? 'Because 20 rolls lose for every 16 that win. Your table pays 3× on 12, so it is OK here.' : 'Because 20 rolls lose for every 16 that win.'}
+            body={field12 === 3 ? 'Your table pays 3× on 12: $2.78 per $100. OK, but twice the pass line.' : 'Because the casino keeps $5.56 of every $100, about 4× the pass line.'}
           />
           <Tile
             never
@@ -222,7 +223,7 @@ function CheatCodes({ field12 }: { field12: 2 | 3 }) {
               </Felt>
             }
             title="Place the 4 or 10"
-            body="Buy them instead. Placing costs $6.67 per $100."
+            body="Buy them instead: 2 to 1, less a 5% fee. Placing keeps $6.67 per $100."
           />
         </div>
       </div>
@@ -294,7 +295,7 @@ function Basics() {
               </Felt>
             }
             title="Odds"
-            body="Tap your pass bet again. Odds win at true odds when the point rolls."
+            body="Tap PASS LINE again, or the number a come bet moved to. They pay true odds."
           />
           <Tile
             pic={
@@ -305,7 +306,7 @@ function Basics() {
               </Felt>
             }
             title="Come bets"
-            body="A pass line for later. The next number rolled becomes its own point."
+            body="A pass line for later. 7 or 11 wins it, 2, 3 or 12 loses it, any other number is its point. It stays up on the next come-out."
           />
           <Tile
             pic={
@@ -349,14 +350,20 @@ function Friends() {
         <div className="flex gap-2">
           <Tile
             pic={
-              <Felt className="!gap-1">
-                <Who name="Ludwig" color="#F59E0B" shooter />
-                <span className="text-[9px] text-white/70">→</span>
-                <Who name="You" color="#E8C15A" />
-                <span className="text-[9px] text-white/70">→</span>
-                <Who name="Justin" color="#E2558F" />
-                <span className="text-[9px] text-white/70">→</span>
-                <Who name="Luna" color="#16A34A" />
+              <Felt className="flex-col !gap-1">
+                <span className="flex items-center gap-1">
+                  <Who name="Ludwig" color="#F59E0B" shooter />
+                  <span className="text-[9px] text-white/70">→</span>
+                  <Who name="You" color="#E8C15A" />
+                  <span className="text-[9px] text-white/70">→</span>
+                  <Who name="Justin" color="#E2558F" />
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="text-[9px] text-white/70">→</span>
+                  <Who name="Luna" color="#16A34A" />
+                  <span className="text-[9px] text-white/70">→</span>
+                  <Who name="Jesse" color="#1D4ED8" />
+                </span>
               </Felt>
             }
             title="The dice go around"
@@ -381,16 +388,16 @@ function Friends() {
               </Felt>
             }
             title="Some bet against you"
-            body="Jesse bets the don't, so a 7 wins for Jesse. It's allowed. Just don't cheer the 7."
+            body="Jesse bets the don't. On the come-out 2 or 3 wins, 12 ties and 7 or 11 loses. After that a 7 wins. Don't cheer it."
           />
         </div>
       </div>
       <div>
         <Heading pill="STYLES" tone="green" text="Watch how your friends play" />
         <div className="flex gap-2">
-          <Tile pic={<Felt><Who name="Justin" color="#E2558F" /><Gold size={9}>PASS + ODDS</Gold></Felt>} title="Justin, the sharp" body="Pass line plus full odds. The lowest edge on the table." />
+          <Tile pic={<Felt><Who name="Justin" color="#E2558F" /><Gold size={9}>PASS + ODDS</Gold></Felt>} title="Justin, the sharp" body="Pass line plus full odds. The casino keeps about 37¢ of every $100." />
           <Tile pic={<Felt><Who name="Ludwig" color="#F59E0B" /><Box w={30}>SIX</Box><Box>8</Box></Felt>} title="Ludwig, the regular" body="Pass line, then places the 6 and 8 in $6s." />
-          <Tile pic={<Felt><Who name="Luna" color="#16A34A" /><Gold size={9}>FIELD · HARD 8</Gold></Felt>} title="Luna, the fun one" body="Field and the hard 8 every roll. Loud, and it costs a lot." />
+          <Tile pic={<Felt><Who name="Luna" color="#16A34A" /><Gold size={9}>FIELD · HARD 8</Gold></Felt>} title="Luna, the fun one" body="Pass line, then the field and the hard 8 once there's a point. Loud, and it costs a lot." />
         </div>
       </div>
       <div>
@@ -398,7 +405,7 @@ function Friends() {
         <div className="flex gap-2">
           <Tile pic={<Felt><span className="flex gap-1"><DieFace n={6} size={18} /><DieFace n={1} size={18} /></span><span className="text-[10px] font-bold text-white/80">one hand · far wall</span></Felt>} title="Throw it right" body="Shooters throw with one hand and hit the far wall of the table." />
           <Tile pic={<Felt><span className="rounded-full bg-ink px-2 py-1 text-[9px] font-bold text-white">Dice are out</span></Felt>} title="Hands off" body="Once the stickman sends the dice, keep your hands off the felt." />
-          <Tile pic={<Felt><span className="rounded-full bg-white px-2 py-1 text-[9px] font-bold text-ink">“Six and eight, $30 each.”</span></Felt>} title="Call your bet" body="Set chips down and tell the dealer what you want. They place it for you." />
+          <Tile pic={<Felt><span className="rounded-full bg-white px-2 py-1 text-[9px] font-bold text-ink">“Six and eight, $30 each.”</span></Felt>} title="Call your bet" body="Line, come and field bets you set down yourself. For place bets, set chips in the come area and tell the dealer." />
         </div>
       </div>
     </div>

@@ -32,11 +32,21 @@ export function gradeBet(state: GameState, bet: Bet, dollars: number): Mistake |
       leak = 'big68';
       cost = dollars * (houseEdge('big', n, table) - houseEdge('place', n, table));
       headline = `PLACE ${n}, not Big ${n}`;
-      reason = `Place pays $7 for $6. Big ${n} pays $6.`;
+      reason = `On $6, Place ${n} wins $7 and Big ${n} wins $6.`;
       break;
     }
     case 'place': {
-      if (n === 4 || n === 10) {
+      // Odds on your own point beat everything, buying included, so that check goes first.
+      if (state.point === n) {
+        const room = oddsRoom(state, n);
+        if (room > 0) {
+          leak = 'placePoint';
+          cost = Math.min(dollars, room) * houseEdge('place', n, table);
+          headline = `ODDS on the ${n}, not Place ${n}`;
+          reason = `${n} is your point. Odds on it pay true odds, and the casino keeps $0.`;
+        }
+      }
+      if (!leak && (n === 4 || n === 10)) {
         const placeLoss = dollars * houseEdge('place', n, table);
         const buyLoss = buyVig(dollars) / 3;
         if (placeLoss - buyLoss >= MIN_COST) {
@@ -46,15 +56,6 @@ export function gradeBet(state: GameState, bet: Bet, dollars: number): Mistake |
           reason = `On $${dollars}: Buy pays $${payout('buy', n, dollars, n, table)}, Place pays $${payout('place', n, dollars, n, table)}.`;
         }
       }
-      if (!leak && state.point === n) {
-        const room = oddsRoom(state, n);
-        if (room > 0) {
-          leak = 'placePoint';
-          cost = Math.min(dollars, room) * houseEdge('place', n, table);
-          headline = `ODDS on the ${n}, not Place ${n}`;
-          reason = `${n} is your point. Odds on it pay fair and cost $0.`;
-        }
-      }
       break;
     }
     case 'field': {
@@ -62,7 +63,7 @@ export function gradeBet(state: GameState, bet: Bet, dollars: number): Mistake |
         leak = 'field';
         cost = dollars * houseEdge('field', n, table);
         headline = 'SKIP the field here';
-        reason = '20 rolls lose it, 16 win it. This table pays 12 only double.';
+        reason = 'This table pays 12 only double, so the casino keeps $5.56 of every $100.';
       }
       break;
     }
