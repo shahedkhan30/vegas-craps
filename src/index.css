@@ -478,3 +478,88 @@ button:disabled {
     animation: fade-in 150ms ease both;
   }
 }
+
+/* ---------- Watch a game ---------- */
+
+/* The spot Sam just bet on: a gold ring that pulses out twice, then rests. Opacity and transform only. */
+@keyframes focus-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.focus-ring {
+  border-radius: 999px;
+  box-shadow: 0 0 0 2.5px #e8c15a, 0 0 14px 3px rgba(232, 193, 90, 0.55);
+  animation: focus-pulse 1100ms var(--ease-out) 2 both;
+  pointer-events: none;
+}
+
+/* Auto-advance: a thin bar that fills while you read, paused with the game. */
+@keyframes read-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.read-fill {
+  transform-origin: 0 50%;
+  animation-name: read-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+/* What a lesson is about: a steady gold outline that eases in, then breathes softly while you read. */
+@keyframes spot-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes spot-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+.spot-ring {
+  box-shadow: 0 0 0 2.5px #e8c15a, 0 0 16px 4px rgba(232, 193, 90, 0.45), inset 0 0 0 999px rgba(232, 193, 90, 0.1);
+  animation: spot-in 260ms var(--ease-out) both, spot-breathe 1400ms ease-in-out 260ms infinite alternate;
+}
+/* A name tag in a lesson: the same gold, on a halo behind the tag so its text stays solid. */
+.seat-glow::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2.5px #e8c15a, 0 0 14px 4px rgba(232, 193, 90, 0.55);
+  animation: spot-breathe 1400ms ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-ring {
+    animation: none;
+    opacity: 1;
+  }
+  .spot-ring,
+  .seat-glow::after {
+    animation: fade-in 150ms ease both;
+  }
+}

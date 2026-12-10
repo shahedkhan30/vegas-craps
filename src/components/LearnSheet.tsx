@@ -3,11 +3,12 @@ import { TABLES } from '../engine/rules';
 import type { TableId } from '../engine/types';
 import { ChipFace } from './Chip';
 import { DieFace } from './Icons';
+import { TutorialBanner } from './TutorialBanner';
 import { Sheet } from './Sheet';
 
 type Tab = 'basics' | 'codes' | 'friends';
 
-export function LearnSheet({ tableId, onClose }: { tableId: TableId; onClose: () => void }) {
+export function LearnSheet({ tableId, onClose, onWatch }: { tableId: TableId; onClose: () => void; onWatch?: () => void }) {
   const [tab, setTab] = useState<Tab>('codes');
   const tabs = (
     <div className="flex rounded-full bg-ink/[0.07] p-[3px]" role="tablist">
@@ -32,6 +33,7 @@ export function LearnSheet({ tableId, onClose }: { tableId: TableId; onClose: ()
   );
   return (
     <Sheet title="Learn the game" onClose={onClose} tall tabs={tabs}>
+      {onWatch && <TutorialBanner onWatch={onWatch} className="mb-3" />}
       {tab === 'codes' && <CheatCodes field12={TABLES[tableId].field12} />}
       {tab === 'basics' && <Basics />}
       {tab === 'friends' && <Friends />}

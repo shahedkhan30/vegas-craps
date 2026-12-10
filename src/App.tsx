@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from './audio/soundEngine';
 import { Controls, TopBar, type SheetName } from './components/Hud';
 import { IconRotate } from './components/Icons';
@@ -9,6 +9,8 @@ import { betName, CHIPS, fmt$ } from './engine/rules';
 import type { GameState, Zone } from './engine/types';
 import { loadState } from './storage/persistence';
 import { browserStorage, createGameStore, useGameState } from './ui/store';
+import { useStageFit } from './ui/useStageFit';
+import { WatchMode } from './watch/WatchMode';
 
 
 /** Design canvas: header, table and controls at 1:1 (756 wide plus 12px each side). */
@@ -60,22 +62,21 @@ export default function App() {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   /* ---- stage scale ---- */
-  const frame = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ scale: 1, x: 0, y: 0 });
-  useLayoutEffect(() => {
-    const el = frame.current;
-    if (!el) return;
-    const measure = () => {
-      const w = el.clientWidth;
-      const h = el.clientHeight;
-      const scale = Math.max(0.3, Math.min(w / STAGE_W, h / STAGE_H, 1.7));
-      setFit({ scale, x: (w - STAGE_W * scale) / 2, y: (h - STAGE_H * scale) / 2 });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+  const { ref: frame, fit } = useStageFit(STAGE_W, STAGE_H);
+
+  /* ---- watch a game: its own screen at #watch, your table untouched underneath ---- */
+  const [watching, setWatching] = useState(() => window.location.hash === '#watch');
+  useEffect(() => {
+    const sync = () => setWatching(window.location.hash === '#watch');
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
   }, []);
+  const watch = (on: boolean) => {
+    setSheet(null);
+    setWatching(on);
+    const url = on ? '#watch' : window.location.pathname + window.location.search;
+    window.history.replaceState(null, '', url);
+  };
 
   /* ---- actions ---- */
   const later = (ms: number, f: () => void) => {
@@ -154,7 +155,8 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <div ref={frame} className="stage-frame">
+      {watching && <WatchMode onExit={() => watch(false)} />}
+      <div ref={frame} className="stage-frame" style={watching ? { display: 'none' } : undefined}>
         <div
           className="stage flex flex-col gap-2"
           style={{ left: 0, top: 0, width: STAGE_W, height: STAGE_H, padding: '10px 12px 14px', transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})` }}
@@ -197,7 +199,7 @@ export default function App() {
         <p className="max-w-[260px] text-[14px] text-ink/60">A craps table is long. Hold your phone sideways to see the whole layout.</p>
       </div>
 
-      {sheet === 'learn' && <LearnSheet tableId={state.tableId} onClose={() => setSheet(null)} />}
+      {sheet === 'learn' && <LearnSheet tableId={state.tableId} onClose={() => setSheet(null)} onWatch={() => watch(true)} />}
       {sheet === 'cheat' && <CheatSheet state={state} onClose={() => setSheet(null)} />}
       {sheet === 'stats' && <StatsSheet state={state} onClose={() => setSheet(null)} />}
       {sheet === 'settings' && (
@@ -205,6 +207,7 @@ export default function App() {
           state={state}
           onClose={() => setSheet(null)}
           onSettings={(patch) => store.dispatch({ type: 'SETTINGS', patch })}
+          onWatch={() => watch(true)}
           onTable={(id) => store.dispatch({ type: 'SET_TABLE', tableId: id })}
           onReset={() => {
             if (store.dispatch({ type: 'RESET_BANKROLL' }) && !CHIPS.includes(chip)) setChip(25);

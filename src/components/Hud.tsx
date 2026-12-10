@@ -2,6 +2,7 @@ import { PLAYER_NAME } from '../engine/gameReducer';
 import { betName, CHIPS, fmt$, fmtCost, houseEdge, maxOdds, TABLES } from '../engine/rules';
 import type { CoachCard, GameState, RollRecord } from '../engine/types';
 import { ChipFace } from './Chip';
+import type { ReactNode } from 'react';
 import { DieFace, IconChart, IconClose, IconLearn, IconSliders, IconStats, IconTakeDown, IconUndo } from './Icons';
 import type { RollShow } from './Table';
 
@@ -9,19 +10,32 @@ export type SheetName = 'learn' | 'stats' | 'cheat' | 'settings';
 
 /* ------------------------------------------------------------------ top bar */
 
-export function TopBar({ state, bankroll, onSheet }: { state: GameState; bankroll: number; onSheet: (s: SheetName) => void }) {
+interface TopBarProps {
+  state: GameState;
+  bankroll: number;
+  onSheet?: (s: SheetName) => void;
+  /** Watch a game: the player you're watching, in place of "You". */
+  youName?: string;
+  /** Replaces the accuracy line next to the bankroll. */
+  sub?: ReactNode;
+  /** Replaces the sheet buttons on the right. */
+  right?: ReactNode;
+}
+
+export function TopBar({ state, bankroll, onSheet, youName, sub, right }: TopBarProps) {
   const st = state.stats;
   const acc = st.decisions ? Math.round((st.good / st.decisions) * 100) : null;
   const dot = acc === null ? '#C4C4BE' : acc >= 80 ? '#16A34A' : acc >= 60 ? '#F59E0B' : '#C8102E';
   const on = state.point !== null;
-  const who = state.shooter === 'you' ? 'Your roll' : `${PLAYER_NAME[state.shooter]}'s roll`;
+  const who = state.shooter === 'you' ? (youName ? `${youName}’s roll` : 'Your roll') : `${PLAYER_NAME[state.shooter]}’s roll`;
   return (
     <div className="flex h-10 shrink-0 items-center justify-between pl-2 pr-1.5">
       <div className="flex w-[260px] shrink-0 items-baseline gap-2.5">
         <span className="wide tabular text-[22px] font-black leading-[26px] tracking-[-0.02em] text-ink" aria-label={`Bankroll ${fmt$(bankroll)}`}>
           {fmt$(bankroll)}
         </span>
-        {acc !== null && (
+        {sub}
+        {!sub && acc !== null && (
           <span className="flex items-center gap-[5px] text-[12px] font-extrabold leading-4" aria-label={`Accuracy ${acc} percent, mistakes cost ${fmtCost(st.mistakeCost)}`}>
             <span className="h-[7px] w-[7px] rounded-full" style={{ background: dot }} />
             <span className="tabular text-ink">{acc}%</span>
@@ -38,7 +52,9 @@ export function TopBar({ state, bankroll, onSheet }: { state: GameState; bankrol
         </span>
       </div>
       <div className="flex w-[260px] shrink-0 items-center justify-end">
-        {(
+        {right ?? (
+          <>
+            {(
           [
             ['learn', 'Learn the game', <IconLearn key="l" />],
             ['stats', 'Scorecard', <IconStats key="s" />],
@@ -46,10 +62,12 @@ export function TopBar({ state, bankroll, onSheet }: { state: GameState; bankrol
             ['settings', 'Settings', <IconSliders key="g" />],
           ] as const
         ).map(([k, label, icon]) => (
-          <button key={k} onClick={() => onSheet(k)} aria-label={label} className="press-icon flex h-10 w-11 items-center justify-center rounded-full text-ink active:bg-ink/[0.06]">
+          <button key={k} onClick={() => onSheet?.(k)} aria-label={label} className="press-icon flex h-10 w-11 items-center justify-center rounded-full text-ink active:bg-ink/[0.06]">
             {icon}
           </button>
         ))}
+          </>
+        )}
       </div>
     </div>
   );

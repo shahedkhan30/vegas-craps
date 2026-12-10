@@ -29,12 +29,18 @@ interface Props {
   /** Felt coordinates of the tap, so the confirmation label appears under the finger. */
   onZone: (zone: Zone, x: number, y: number) => void;
   disabled: boolean;
+  /** Watch a game: the player in your seat. */
+  youName?: string;
+  /** Tutorial: gold rings in felt coordinates. A ring pulses on chips that just went down; a steady one marks what a lesson is about. */
+  focus?: { id: string; x: number; y: number; w?: number; h?: number; steady?: boolean }[];
+  /** Tutorial: light up a player's name tag. */
+  glowSeat?: PlayerId;
 }
 
 /** Losing chips go to the dealer working that end. */
 const DEALER_FELT = { L: { x: 162, y: -6 }, R: { x: 582, y: -6 } };
 
-export function Table({ state, show, flagged, tapLabel, onZone, disabled }: Props) {
+export function Table({ state, show, flagged, tapLabel, onZone, disabled, youName, focus, glowSeat }: Props) {
   const felt = useRef<HTMLDivElement>(null);
   const shown = show ? show.before : state;
   const point = show ? show.before.point : state.point;
@@ -112,7 +118,21 @@ export function Table({ state, show, flagged, tapLabel, onZone, disabled }: Prop
         )}
       </div>
 
-      <RailTags shooter={shooter} />
+      {/* Rings sit on the rail layer, not inside the felt, so one near the edge is never clipped. */}
+      {focus?.map((f) => {
+        const w = f.w ?? 34;
+        const h = f.h ?? 34;
+        return (
+          <span
+            key={f.id}
+            className={`${f.steady ? 'spot-ring' : 'focus-ring'} pointer-events-none absolute`}
+            style={{ left: 10 + f.x - w / 2, top: 10 + f.y - h / 2, width: w, height: h, zIndex: 420, borderRadius: f.w ? 12 : 999 }}
+            aria-hidden
+          />
+        );
+      })}
+
+      <RailTags shooter={shooter} youName={youName} glow={glowSeat} />
     </div>
   );
 }
@@ -227,7 +247,7 @@ function Dice({ show, last, shooter }: { show: RollShow | null; last: RollRecord
   );
 }
 
-function Tag({ children, style, kind = 'friend' }: { children: React.ReactNode; style: CSSProperties; kind?: 'friend' | 'you' | 'shooter' | 'crew' }) {
+function Tag({ children, style, kind = 'friend', glow = false }: { children: React.ReactNode; style: CSSProperties; kind?: 'friend' | 'you' | 'shooter' | 'crew'; glow?: boolean }) {
   const base: Record<typeof kind, string> = {
     friend: 'h-5 bg-white px-2 text-[11px] text-ink shadow-[0_1px_4px_rgba(0,0,0,0.3)]',
     you: 'h-[22px] bg-white px-2.5 text-[12px] text-ink shadow-[0_0_0_2px_#E8C15A,0_2px_5px_rgba(0,0,0,0.3)]',
@@ -235,7 +255,7 @@ function Tag({ children, style, kind = 'friend' }: { children: React.ReactNode; 
     crew: 'h-4 bg-ink px-2 text-[9px] text-white',
   };
   return (
-    <span className={`absolute flex items-center gap-1 whitespace-nowrap rounded-full font-bold ${base[kind]}`} style={style}>
+    <span className={`absolute flex items-center gap-1 whitespace-nowrap rounded-full font-bold ${base[kind]} ${glow ? 'seat-glow' : ''}`} style={style}>
       {children}
     </span>
   );
@@ -247,26 +267,26 @@ const ShooterDice = () => (
   </span>
 );
 
-function RailTags({ shooter }: { shooter: PlayerId }) {
+function RailTags({ shooter, youName = 'You', glow }: { shooter: PlayerId; youName?: string; glow?: PlayerId }) {
   const seat = (id: PlayerId) => {
     const s = SEATS[id];
     const pos: CSSProperties = id === 'jay' ? { right: 756 - s.x - 44, top: s.y } : { left: s.x, top: s.y };
-    const name = PLAYER_NAME[id];
+    const name = id === 'you' ? youName : PLAYER_NAME[id];
     if (id === shooter)
       return (
-        <Tag key={id} kind="shooter" style={{ ...pos, ...(id === 'you' ? { boxShadow: '0 0 0 2px #E8C15A, 0 2px 5px rgba(0,0,0,0.3)' } : {}) }}>
+        <Tag key={id} kind="shooter" glow={glow === id} style={{ ...pos, ...(id === 'you' ? { boxShadow: '0 0 0 2px #E8C15A, 0 2px 5px rgba(0,0,0,0.3)' } : {}) }}>
           <ShooterDice />
           {name} · shooter
         </Tag>
       );
     if (id === 'you')
       return (
-        <Tag key={id} kind="you" style={pos}>
-          You
+        <Tag key={id} kind="you" glow={glow === id} style={pos}>
+          {youName}
         </Tag>
       );
     return (
-      <Tag key={id} style={pos}>
+      <Tag key={id} glow={glow === id} style={pos}>
         <span className="h-[7px] w-[7px] rounded-full" style={{ background: PLAYER_DOT[id] }} />
         {name}
       </Tag>

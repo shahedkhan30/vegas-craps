@@ -5,6 +5,7 @@ import { FRIENDS, type BetKind, type GameState, type LeakId, type Settings, type
 import { PLAYER_DOT } from '../ui/layout';
 import { IconLock } from './Icons';
 import { Segmented, Sheet, Toggle } from './Sheet';
+import { TutorialBanner } from './TutorialBanner';
 
 /* ------------------------------------------------------------- shared bits */
 
@@ -186,14 +187,18 @@ interface SettingsProps {
   onSettings: (p: Partial<Settings>) => void;
   onTable: (id: TableId) => void;
   onReset: () => void;
+  onWatch: () => void;
 }
 
-export function SettingsSheet({ state, onClose, onSettings, onTable, onReset }: SettingsProps) {
+export function SettingsSheet({ state, onClose, onSettings, onTable, onReset, onWatch }: SettingsProps) {
   const s = state.settings;
   const busy = state.point !== null || yourOnTable(state) > 0;
   const resettable = canResetBankroll(state);
   return (
     <Sheet title="Settings" onClose={onClose} tall>
+      <Section title="Tutorial">
+        <TutorialBanner onWatch={onWatch} />
+      </Section>
       <div className="flex gap-4">
         <div className="min-w-0 flex-1">
           <Section title="Table">

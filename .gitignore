@@ -6,3 +6,4 @@ coverage
 *.tsbuildinfo
 design/flow-before/
 design/flow-after/
+design/watch/
