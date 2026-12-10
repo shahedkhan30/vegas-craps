@@ -1,0 +1,480 @@
+@import "tailwindcss";
+
+@theme {
+  /* Light casino: a bright room, a green Vegas felt, gold print, black and gold buttons. */
+  /* One white from the status bar down, so the home-screen app has no band at the top. */
+  --color-page: #ffffff;
+  /* Sheets keep a soft grey so their white cards stand out. */
+  --color-sheet: #f2f2f0;
+  --color-ink: #111111;
+  --color-felt: #0f6640;
+  --color-felt-dark: #0a4d30;
+  --color-rail: #2a1b12;
+  --color-gold: #c9a44c;
+  --color-gold-soft: #e8c15a;
+  --color-gold-ink: #8a6a12;
+  --color-casino-gold: #f2b631;
+  --color-casino-red: #c8102e;
+  --color-ivory: #faf8f2;
+  --color-crimson: #9f1d2d;
+  --color-emerald: #0f7a4f;
+  /* Text and marks that sit straight on the page (header, bet amount, status lines), the felt-green DEAL
+     button, and loss red. The full-felt layout swaps these. */
+  --color-on-page: #111111;
+  --color-loss: #be123c;
+  --color-deal: #0f6640;
+  /* Disabled icons: one solid light grey. A see-through ink would darken wherever two strokes cross. */
+  --color-dim: #c4c4be;
+  --font-sans: "Archivo Variable", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --font-serif: "Archivo Variable", -apple-system, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html,
+body {
+  margin: 0;
+  /* Same white as the app: iOS paints the status bar strip with this color. */
+  background: var(--color-page);
+  color: #111111;
+  overscroll-behavior: none;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+  font-family: var(--font-sans);
+}
+
+/* Pin the body so iOS Safari can't rubber-band or pull-to-refresh the table. */
+body {
+  position: fixed;
+  inset: 0;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+button,
+[role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+/* The table is one landscape stage (844×390 design px), scaled to fit inside the safe area. */
+.app-shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-page);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage-frame {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  bottom: env(safe-area-inset-bottom);
+  left: env(safe-area-inset-left);
+  right: env(safe-area-inset-right);
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+}
+
+/* Phones held upright: the table needs the long side. */
+.rotate-prompt {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .rotate-prompt {
+    display: flex;
+  }
+  .stage-frame {
+    visibility: hidden;
+  }
+}
+
+/* Display type: wide Archivo, the signage voice. */
+.wide,
+.font-serif {
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+}
+
+/* Vegas felt: cloth texture over a lit green spotlight, darker toward the rail, gold pinstripe inside the edge.
+   One background-image stack, so no later rule can wipe the gradients. */
+.felt {
+  background-color: var(--color-felt);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    radial-gradient(ellipse 80% 55% at 50% 38%, rgba(40, 160, 100, 0.35) 0%, rgba(15, 102, 64, 0) 70%),
+    radial-gradient(120% 70% at 50% 40%, #178553 0%, #0f6640 55%, #0a4d30 100%);
+  background-size: 3px 3px, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat;
+  box-shadow: inset 0 0 0 1.5px rgba(232, 193, 90, 0.45);
+}
+
+.gold-text {
+  color: var(--color-gold);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Motion ---------- */
+/* Strong custom curves: built-in CSS easings are too weak. Never ease-in for UI. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Press feedback for every tappable control: the table heard you. */
+.press {
+  transition: transform 160ms var(--ease-out);
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.press-icon {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.press-icon:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+/* Results, chips, badges: seen every hand, so no overshoot and nothing grows from far below full size. */
+@keyframes pop-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.pop-in {
+  animation: pop-in 180ms var(--ease-out) both;
+}
+
+/* Coach card enters from the top of the felt. */
+@keyframes slide-down {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.slide-down {
+  animation: slide-down 200ms var(--ease-out) both;
+}
+
+/* Coach ticket: prints out of the felt, straightening from -5deg to its resting -1.5deg tilt. */
+@keyframes ticket-in {
+  from {
+    transform: translateY(10px) rotate(-5deg) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) rotate(-1.5deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.ticket-in {
+  transform: rotate(-1.5deg);
+  animation: ticket-in 260ms var(--ease-out) both;
+}
+
+/* Footer panels (insurance) rise from the bottom, where they live. */
+@keyframes slide-up {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.slide-up {
+  animation: slide-up 200ms var(--ease-out) both;
+}
+
+/* Bottom sheets: enter on the iOS drawer curve, leave faster. Transitions (not keyframes), so a drag or a quick
+   close can interrupt them mid-flight. Sheet.tsx mounts them closed, then flips data-state to open. */
+.sheet-panel {
+  transition: transform 320ms var(--ease-drawer);
+}
+.sheet-panel[data-state='closed'] {
+  transform: translateY(100%);
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+.sheet-panel[data-dragging='true'] {
+  transition: none;
+}
+
+.sheet-backdrop {
+  transition: opacity 240ms ease;
+}
+.sheet-backdrop[data-state='closed'] {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation: fade-in 200ms ease both;
+}
+
+/* One animation for a toast's whole life: in from 4px below, hold, fade out. */
+@keyframes toast-life {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  6%,
+  92% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+.toast-life {
+  animation: toast-life 3200ms var(--ease-out) both;
+}
+
+/* ---------- Craps motion ---------- */
+
+/* Dice: fly from the shooter to the far end, tumbling, then settle. Driven by CSS variables set per throw. */
+@keyframes dice-throw {
+  0% {
+    transform: translate(var(--from-x), var(--from-y)) rotate(0deg) scale(1.15);
+  }
+  70% {
+    transform: translate(calc(var(--to-x) + var(--over-x)), var(--to-y)) rotate(var(--spin)) scale(1);
+  }
+  85% {
+    transform: translate(calc(var(--to-x) - var(--over-x) * 0.35), var(--to-y)) rotate(calc(var(--spin) + 25deg)) scale(1);
+  }
+  100% {
+    transform: translate(var(--to-x), var(--to-y)) rotate(var(--rest)) scale(1);
+  }
+}
+.dice-throw {
+  animation: dice-throw 720ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+/* The stick pulls the dice home to the shooter's side of the center. */
+.dice-home {
+  transition: transform 420ms var(--ease-in-out);
+}
+
+/* Chips: a new bet drops onto the felt; a win slides out to its owner; a loss is swept to the center. */
+@keyframes chip-drop {
+  from {
+    transform: translateY(-6px) scale(1.08);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.chip-drop {
+  animation: chip-drop 180ms var(--ease-out) both;
+}
+
+.chip-move {
+  transition: transform 360ms var(--ease-in-out), opacity 240ms ease;
+}
+
+/* Winnings: the payout chip appears beside the bet, then slides to the player. */
+@keyframes pay-out {
+  0% {
+    opacity: 0;
+    transform: translate(10px, -2px) scale(0.9);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(10px, -2px) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(10px, -2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--to-x), var(--to-y)) scale(0.9);
+  }
+}
+.pay-out {
+  animation: pay-out 1100ms var(--ease-in-out) both;
+}
+
+@keyframes sweep {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--to-x), var(--to-y)) scale(0.9);
+  }
+}
+.sweep {
+  animation: sweep 520ms var(--ease-in-out) 180ms both;
+}
+
+/* The puck flips ON or OFF and slides to its number. */
+.puck {
+  transition: transform 380ms var(--ease-in-out);
+}
+
+/* A zone you just bet on blinks gold once. */
+@keyframes zone-flash {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.zone-flash {
+  animation: zone-flash 420ms ease-out both;
+}
+
+/* A bet the coach flagged: steady red ring, plus a glow that pulses twice then rests (opacity only). */
+.flag-ring {
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 3.5px var(--color-casino-red);
+}
+.flag-ring::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  box-shadow: 0 0 12px 4px rgba(200, 16, 46, 0.7);
+  opacity: 0;
+  animation: flag-glow 1.1s var(--ease-in-out) 150ms 2;
+  pointer-events: none;
+}
+@keyframes flag-glow {
+  50% {
+    opacity: 1;
+  }
+}
+
+.sheet-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Reduced motion: fewer, gentler animations, not zero. Keep fades; drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  .pop-in,
+  .chip-drop,
+  .slide-down,
+  .ticket-in,
+  .slide-up {
+    animation: fade-in 150ms ease both !important;
+  }
+  .dice-throw {
+    animation: fade-in 150ms ease both !important;
+    transform: translate(var(--to-x), var(--to-y)) rotate(var(--rest));
+  }
+  .pay-out,
+  .sweep {
+    animation-duration: 1ms !important;
+  }
+  .chip-move,
+  .dice-home,
+  .puck {
+    transition: none;
+  }
+  .flag-ring::after {
+    animation: none;
+  }
+  .toast-life {
+    animation-timing-function: linear;
+  }
+  @keyframes toast-life {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    6%,
+    92% {
+      opacity: 1;
+    }
+  }
+  .sheet-panel,
+  .sheet-panel[data-state='closed'] {
+    transition: none;
+  }
+  .press:active:not(:disabled),
+  .press-icon:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Tap confirmation: the bet name rises from the finger and fades. */
+@keyframes tap-label {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.tap-label {
+  animation: tap-label 1100ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-label {
+    animation: fade-in 150ms ease both;
+  }
+}
